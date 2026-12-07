@@ -7,7 +7,7 @@
 <meta name="description" content="TamperLens: an 8B tool-augmented vision-language agent that detects document and scene-text forgeries, localizes the edited regions, and explains its verdict. BMVC 2026.">
 <meta property="og:title" content="TamperLens — Document Forgery Detection and Localization">
 <meta property="og:description" content="Tool-augmented vision-language agents for document forgery detection and localization. Avg F1 0.91 / mIoU 0.76 on OSTF.">
-<meta property="og:image" content="assets/img/teaser-comparison.jpg">
+<meta property="og:image" content="assets/img/baseline-comparison.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -27,6 +27,7 @@
       <a href="#tools">Tools</a>
       <a href="#results">Results</a>
       <a href="#qualitative">Qualitative</a>
+      <a href="#poster">Poster</a>
       <a href="#citation">Citation</a>
     </div>
   </div>
@@ -66,9 +67,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
         Code
       </a>
-      <a class="btn" href="#method">
+      <a class="btn" href="#poster">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        Method
+        Poster
       </a>
       <a class="btn btn-ghost" href="#citation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg>
@@ -77,11 +78,11 @@
     </div>
 
     <figure class="hero-figure reveal">
-      <button class="zoomable scan" data-full="assets/img/teaser-comparison.jpg" data-caption="Localization on an OSTF sample. Baselines (TruFor, DTD, Llama-3.2-11B-Vision) produce scattered or coarse boxes; TamperLens matches the ground truth with max IoU 0.96." aria-label="Enlarge teaser figure">
-        <img src="assets/img/teaser-comparison.jpg" alt="Five-panel comparison on an OSTF scene-text image: input, TruFor (max IoU 0.06), DTD (0.03), Llama-3.2-11B-Vision (0.01), and TamperLens (0.96) with blue boxes matching the green ground truth." width="1536" height="1024">
+      <button class="zoomable scan" data-full="assets/img/baseline-comparison.jpg" data-caption="Qualitative comparison on an OSTF sample. TruFor (IoU 0.06), DTD (0.03) and Llama-3.2-11B (0.01) produce inaccurate or coarse predictions, whereas TamperLens (IoU 0.96) closely matches the ground truth." aria-label="Enlarge baseline comparison figure">
+        <img src="assets/img/baseline-comparison.jpg" alt="OSTF sample: input and ground truth, with predictions from TruFor (IoU 0.06), DTD (0.03), Llama-3.2-11B (0.01) and TamperLens (0.96)." width="1800" height="1013">
         <span class="scanline" aria-hidden="true"></span>
       </button>
-      <figcaption>Baselines scatter boxes or flag the whole image. <strong>TamperLens hits the edited text lines with max IoU 0.96.</strong></figcaption>
+      <figcaption>Baselines scatter boxes or flag the whole image. <strong>TamperLens matches the ground truth with IoU 0.96.</strong></figcaption>
     </figure>
   </div>
 </header>
@@ -130,7 +131,7 @@
   <div class="wrap">
     <p class="eyebrow">Method</p>
     <h2>An end-to-end forensic agent</h2>
-    <p class="lede">Six stages turn a raw image into a verdict, per-region bounding boxes, and an auditable rationale. Click any figure to enlarge.</p>
+    <p class="lede">Six stages turn a raw image into a verdict, per-region bounding boxes, and an auditable rationale. Click the figure to enlarge.</p>
 
     <ol class="steps reveal">
       <li><span class="step-n">1</span><span class="step-t">Input</span><span class="step-d">Scene text or ID document</span></li>
@@ -142,17 +143,10 @@
     </ol>
 
     <figure class="card-figure reveal">
-      <button class="zoomable" data-full="assets/img/pipeline-overview.jpg" data-caption="TamperLens end-to-end pipeline: input, region proposer, evidence pack, TamperLens agent with six forensic tools, chain-of-thought with grounding, and final output." aria-label="Enlarge pipeline overview">
-        <img src="assets/img/pipeline-overview.jpg" alt="TamperLens end-to-end pipeline diagram in six columns, for both an OSTF scene-text sign and a FantasyID card." loading="lazy" width="1491" height="1055">
-      </button>
-      <figcaption><strong>Pipeline overview.</strong> Both regimes, scene text (OSTF) and ID documents (FantasyID), flow through the same agent.</figcaption>
-    </figure>
-
-    <figure class="card-figure reveal">
       <button class="zoomable" data-full="assets/img/architecture.jpg" data-caption="TamperLens end-to-end architecture. A region proposer extracts candidate text and face areas; forensic features (ELA, SRM, noise, contrast, frequency, colour) are packed into a structured evidence prompt. The Qwen3-VL backbone, augmented with six forensic tools, follows a six-step forensic reasoning process and emits both an image-level verdict and per-region bounding boxes." aria-label="Enlarge architecture figure">
         <img src="assets/img/architecture.jpg" alt="Architecture figure: input ID card, region proposals, per-region forensic features (ELA, SRM, noise, contrast, frequency, colour), Qwen3-VL backbone with tool augmentation, chain-of-thought, localized output and visual grounding output." loading="lazy" width="2000" height="603">
       </button>
-      <figcaption><strong>Architecture.</strong> A region proposer extracts candidate text and face areas; forensic features are packed into a structured evidence prompt. The Qwen3-VL backbone, augmented with six forensic tools, follows a six-step reasoning process and emits an image-level verdict plus per-region bounding boxes.</figcaption>
+      <figcaption><strong>Figure: TamperLens architecture.</strong> A region proposer extracts candidate text and face areas; forensic features are packed into a structured evidence prompt. The Qwen3-VL backbone, augmented with six forensic tools, follows a six-step reasoning process and emits an image-level verdict plus per-region bounding boxes.</figcaption>
     </figure>
 
     <div class="toolbelt reveal">
@@ -352,11 +346,11 @@
 </section>
 
 <!-- ================= QUALITATIVE ================= -->
-<section id="qualitative" class="section section-dark">
+<section id="qualitative" class="section section-tint">
   <div class="wrap">
-    <p class="eyebrow eyebrow-light">Qualitative results</p>
+    <p class="eyebrow">Qualitative results</p>
     <h2>Grounded, auditable verdicts</h2>
-    <p class="lede lede-light">Every prediction comes with a five-stage rationale that a forensic analyst can audit.</p>
+    <p class="lede">Every prediction comes with a five-stage rationale that a forensic analyst can audit.</p>
 
     <ol class="stages reveal">
       <li><b>01</b>Survey</li>
@@ -415,8 +409,35 @@
   </div>
 </section>
 
+<!-- ================= POSTER ================= -->
+<section id="poster" class="section section-tint">
+  <div class="wrap">
+    <p class="eyebrow">Poster</p>
+    <h2>BMVC 2026 poster</h2>
+    <div class="poster-grid">
+      <button class="zoomable poster-img reveal" data-full="assets/img/poster.jpg" data-caption="TamperLens poster, BMVC 2026." aria-label="Enlarge poster">
+        <img src="assets/img/poster.jpg" alt="TamperLens BMVC 2026 poster with problem, contributions, datasets, architecture, novel forensic tools, quantitative and qualitative results, ablation study and conclusion." loading="lazy" width="1133" height="1600">
+      </button>
+      <div class="poster-text reveal">
+        <p>The full A0 poster: problem, contributions, datasets, architecture, the three novel forensic tools, results, ablations and conclusion on one page.</p>
+        <div class="poster-actions">
+          <a class="btn btn-dark" href="assets/TamperLens_BMVC2026_poster.pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            Open poster (PDF)
+          </a>
+          <a class="btn btn-outline" href="assets/TamperLens_BMVC2026_poster.pdf" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Download
+          </a>
+        </div>
+        <p class="muted-note">PDF, A0, 2.9 MB</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= CITATION ================= -->
-<section id="citation" class="section section-tint">
+<section id="citation" class="section">
   <div class="wrap narrow">
     <p class="eyebrow">Citation</p>
     <h2>BibTeX</h2>
