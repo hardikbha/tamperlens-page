@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TamperLens: Tool-Augmented Vision-Language Agents for Document Forgery Detection and Localization</title>
+<meta name="description" content="TamperLens: an 8B tool-augmented vision-language agent that detects document and scene-text forgeries, localizes the edited regions, and explains its verdict. BMVC 2026.">
+<meta property="og:title" content="TamperLens — Document Forgery Detection and Localization">
+<meta property="og:description" content="Tool-augmented vision-language agents for document forgery detection and localization. Avg F1 0.91 / mIoU 0.76 on OSTF.">
+<meta property="og:image" content="assets/img/teaser-comparison.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>TamperLens</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#tools">Tools</a>
+      <a href="#results">Results</a>
+      <a href="#qualitative">Qualitative</a>
+      <a href="#citation">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header id="top" class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div class="pills">
+      <span class="pill pill-accent">BMVC 2026</span>
+      <span class="pill">Document Forensics</span>
+      <span class="pill">Vision-Language Agents</span>
+    </div>
+    <h1>Tamper<span class="accent-text">Lens</span></h1>
+    <p class="subtitle">Tool-Augmented Vision-Language Agents for Document Forgery Detection and Localization</p>
+
+    <p class="authors">
+      <span>Hardik Sharma<sup>1</sup></span>
+      <span>Aashish Negi<sup>1</sup></span>
+      <span>Sachin Chaudhary<sup>2,3</sup></span>
+      <span>Praful Hambarde<sup>1</sup></span>
+      <span>Amit Shukla<sup>1</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>Indian Institute of Technology Mandi, India</span>
+      <span><sup>2</sup>COE:SOCS, UPES Dehradun</span>
+      <span><sup>3</sup>Reagvis Labs Pvt. Ltd.</span>
+    </p>
+
+    <div class="buttons">
+      <span class="btn btn-disabled" aria-disabled="true" title="Paper PDF coming soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        Paper <small>soon</small>
+      </span>
+      <a class="btn" href="https://github.com/hardikbha/ForgeSpectrum" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Code
+      </a>
+      <a class="btn" href="#method">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Method
+      </a>
+      <a class="btn btn-ghost" href="#citation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg>
+        BibTeX
+      </a>
+    </div>
+
+    <figure class="hero-figure reveal">
+      <button class="zoomable scan" data-full="assets/img/teaser-comparison.jpg" data-caption="Localization on an OSTF sample. Baselines (TruFor, DTD, Llama-3.2-11B-Vision) produce scattered or coarse boxes; TamperLens matches the ground truth with max IoU 0.96." aria-label="Enlarge teaser figure">
+        <img src="assets/img/teaser-comparison.jpg" alt="Five-panel comparison on an OSTF scene-text image: input, TruFor (max IoU 0.06), DTD (0.03), Llama-3.2-11B-Vision (0.01), and TamperLens (0.96) with blue boxes matching the green ground truth." width="1536" height="1024">
+        <span class="scanline" aria-hidden="true"></span>
+      </button>
+      <figcaption>Baselines scatter boxes or flag the whole image. <strong>TamperLens hits the edited text lines with max IoU 0.96.</strong></figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- ================= STATS ================= -->
+<section class="stats" aria-label="Headline results">
+  <div class="wrap stats-grid">
+    <div class="stat reveal"><div class="stat-num" data-count="0.9117" data-dec="4">0.9117</div><div class="stat-label">Avg F1 · OSTF</div></div>
+    <div class="stat reveal"><div class="stat-num" data-count="0.76" data-dec="2">0.76</div><div class="stat-label">mIoU · OSTF</div></div>
+    <div class="stat reveal"><div class="stat-num" data-count="0.8742" data-dec="4">0.8742</div><div class="stat-label">Avg F1 · FantasyID</div></div>
+    <div class="stat reveal"><div class="stat-num" data-count="0.584" data-dec="3">0.584</div><div class="stat-label">mIoU · FantasyID</div></div>
+    <div class="stat reveal"><div class="stat-num" data-count="8" data-dec="0" data-suffix="B">8B</div><div class="stat-label">parameters + LoRA</div></div>
+  </div>
+</section>
+
+<main>
+
+<!-- ================= ABSTRACT ================= -->
+<section id="abstract" class="section wrap narrow">
+  <p class="eyebrow">Abstract</p>
+  <h2>Detect. Localize. Explain.</h2>
+  <div class="abstract reveal">
+    <p>Forgery of identity documents and scene-text images is a growing threat. Vision-language models can detect well but cannot localize. Pixel-level forensic networks can localize but cannot explain. We close this gap with <strong>TamperLens</strong>, a tool-augmented vision-language framework built on an 8B vision-language backbone.</p>
+    <p>A lightweight region proposer first finds candidate areas in the image, then extracts forensic evidence (ELA, SRM, noise, contrast, frequency, colour, and per-face identity signals) from each area. The LoRA-fine-tuned backbone reads this evidence pack, performs structured forensic reasoning, and emits bounding boxes using native grounding tokens. Six forensic tools support the agent during reasoning; three of them are introduced in this work: <em>Cross-Field Checksum Inference</em>, <em>Guilloché-Flow Consistency</em>, and <em>Template Coherence</em>.</p>
+    <p>On OSTF we reach <strong>Avg F1 0.9117</strong> and <strong>mIoU 0.76</strong>. On FantasyID we reach <strong>Avg F1 0.8742</strong> and <strong>mIoU 0.584</strong>. With only 8B parameters and low-rank adapters, TamperLens exceeds the strongest reported baseline on both benchmarks while producing structured forensic rationales alongside each prediction.</p>
+  </div>
+
+  <div class="gap-cards">
+    <div class="gap-card reveal">
+      <span class="gap-tag">VLMs</span>
+      <p>Detect well, <strong>cannot localize</strong></p>
+    </div>
+    <div class="gap-card reveal">
+      <span class="gap-tag">Pixel forensics</span>
+      <p>Localize, <strong>cannot explain</strong></p>
+    </div>
+    <div class="gap-card gap-card-ours reveal">
+      <span class="gap-tag">TamperLens</span>
+      <p>Detects, localizes <strong>and explains</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section id="method" class="section section-tint">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h2>An end-to-end forensic agent</h2>
+    <p class="lede">Six stages turn a raw image into a verdict, per-region bounding boxes, and an auditable rationale. Click any figure to enlarge.</p>
+
+    <ol class="steps reveal">
+      <li><span class="step-n">1</span><span class="step-t">Input</span><span class="step-d">Scene text or ID document</span></li>
+      <li><span class="step-n">2</span><span class="step-t">Region proposer</span><span class="step-d">OCR + face candidates</span></li>
+      <li><span class="step-n">3</span><span class="step-t">Evidence pack</span><span class="step-d">ELA, SRM, noise, frequency…</span></li>
+      <li class="step-hl"><span class="step-n">4</span><span class="step-t">Agent</span><span class="step-d">Qwen3-VL-8B + LoRA, 6 tools</span></li>
+      <li><span class="step-n">5</span><span class="step-t">Chain-of-thought</span><span class="step-d">Survey → Verdict</span></li>
+      <li><span class="step-n">6</span><span class="step-t">Output</span><span class="step-d">Verdict + grounded boxes</span></li>
+    </ol>
+
+    <figure class="card-figure reveal">
+      <button class="zoomable" data-full="assets/img/pipeline-overview.jpg" data-caption="TamperLens end-to-end pipeline: input, region proposer, evidence pack, TamperLens agent with six forensic tools, chain-of-thought with grounding, and final output." aria-label="Enlarge pipeline overview">
+        <img src="assets/img/pipeline-overview.jpg" alt="TamperLens end-to-end pipeline diagram in six columns, for both an OSTF scene-text sign and a FantasyID card." loading="lazy" width="1491" height="1055">
+      </button>
+      <figcaption><strong>Pipeline overview.</strong> Both regimes, scene text (OSTF) and ID documents (FantasyID), flow through the same agent.</figcaption>
+    </figure>
+
+    <figure class="card-figure reveal">
+      <button class="zoomable" data-full="assets/img/architecture.jpg" data-caption="TamperLens end-to-end architecture. A region proposer extracts candidate text and face areas; forensic features (ELA, SRM, noise, contrast, frequency, colour) are packed into a structured evidence prompt. The Qwen3-VL backbone, augmented with six forensic tools, follows a six-step forensic reasoning process and emits both an image-level verdict and per-region bounding boxes." aria-label="Enlarge architecture figure">
+        <img src="assets/img/architecture.jpg" alt="Architecture figure: input ID card, region proposals, per-region forensic features (ELA, SRM, noise, contrast, frequency, colour), Qwen3-VL backbone with tool augmentation, chain-of-thought, localized output and visual grounding output." loading="lazy" width="2000" height="603">
+      </button>
+      <figcaption><strong>Architecture.</strong> A region proposer extracts candidate text and face areas; forensic features are packed into a structured evidence prompt. The Qwen3-VL backbone, augmented with six forensic tools, follows a six-step reasoning process and emits an image-level verdict plus per-region bounding boxes.</figcaption>
+    </figure>
+
+    <div class="toolbelt reveal">
+      <h3>The agent's toolbelt</h3>
+      <div class="toolbelt-grid">
+        <span class="tb">OCR</span><span class="tb">FaceDetect</span><span class="tb">ArcFaceCompare</span>
+        <span class="tb tb-new">CrossFieldChecksumInference <em>new</em></span>
+        <span class="tb tb-new">GuillocheFlowConsistency <em>new</em></span>
+        <span class="tb tb-new">TemplateCoherence <em>new</em></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section id="tools" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Novel forensic tools</p>
+    <h2>Three new instruments for the agent</h2>
+    <p class="lede">Dispatched during the cross-check stage of the reasoning process, each tool returns a score and structured evidence the agent can cite.</p>
+
+    <div class="tabs reveal" data-tabs>
+      <div class="tablist" role="tablist" aria-label="Forensic tools">
+        <button role="tab" id="tab-cf" aria-controls="panel-cf" aria-selected="true">
+          <span class="tab-k">a</span> Cross-Field Checksum
+        </button>
+        <button role="tab" id="tab-gf" aria-controls="panel-gf" aria-selected="false" tabindex="-1">
+          <span class="tab-k">b</span> Guilloché-Flow Consistency
+        </button>
+        <button role="tab" id="tab-tc" aria-controls="panel-tc" aria-selected="false" tabindex="-1">
+          <span class="tab-k">c</span> Template Coherence
+        </button>
+      </div>
+
+      <div role="tabpanel" id="panel-cf" aria-labelledby="tab-cf" class="tabpanel">
+        <div class="tool-text">
+          <h3>Cross-Field Checksum Inference</h3>
+          <p>Verifies semantic relationships and cross-field constraints across dates, personal attributes, MRZ zones and checksum digits.</p>
+          <ul class="checks">
+            <li>OCR field extraction with boxes</li>
+            <li>MRZ checksum, temporal modelling, ID-number checks</li>
+            <li>Counts violations and scores: 0 → 1.0, 1 → 0.5, ≥2 → 0.0</li>
+          </ul>
+          <p class="example">In the example, DOI &gt; DOE and an age-at-issue of 124 years give two violations, so the score is 0.0.</p>
+        </div>
+        <button class="zoomable tool-img" data-full="assets/img/tool-crossfield.jpg" data-caption="(a) Cross-Field Checksum Inference: input ID, OCR field extraction, consistency checks (MRZ checksum, temporal modelling, ID-number check), decision logic and JSON output." aria-label="Enlarge Cross-Field Checksum figure">
+          <img src="assets/img/tool-crossfield.jpg" alt="Cross-Field Checksum Inference diagram: OCR table of fields, three consistency checks, decision logic and a JSON output with score 0.0." loading="lazy" width="2000" height="1125">
+        </button>
+      </div>
+
+      <div role="tabpanel" id="panel-gf" aria-labelledby="tab-gf" class="tabpanel" hidden>
+        <div class="tool-text">
+          <h3>Guilloché-Flow Consistency</h3>
+          <p>Analyzes security micro-patterns and guilloché print line-flow continuity to uncover seamless inpainting and texture splicing.</p>
+          <ul class="checks">
+            <li>Background isolation, then a Gabor filter bank</li>
+            <li>Orientation field and coherence heatmap</li>
+            <li>Flags orientation jumps, phase discontinuities, flow reversals</li>
+          </ul>
+          <p class="example">In the example, coherence of 0.21 across 4 break regions marks the card as forged.</p>
+        </div>
+        <button class="zoomable tool-img" data-full="assets/img/tool-guilloche.jpg" data-caption="(b) Guilloché-Flow Consistency: background isolation, Gabor filter bank, orientation field, coherence heatmap and output." aria-label="Enlarge Guilloché-Flow figure">
+          <img src="assets/img/tool-guilloche.jpg" alt="Guilloché-Flow Consistency diagram: background isolation, Gabor filter bank, orientation field, coherence heatmap, coherence 0.21 meaning forged." loading="lazy" width="2000" height="1125">
+        </button>
+      </div>
+
+      <div role="tabpanel" id="panel-tc" aria-labelledby="tab-tc" class="tabpanel" hidden>
+        <div class="tool-text">
+          <h3>Template Coherence</h3>
+          <p>Detects font mismatch, glyph geometry discrepancies and spatial alignment inconsistencies against reference authentic templates.</p>
+          <ul class="checks">
+            <li>Four-axis analysis: layout, palette, font, format</li>
+            <li>Aggregated score with per-axis firing thresholds</li>
+            <li>Returns flagged regions as JSON</li>
+          </ul>
+          <p class="example">In the example, the palette axis fires (0.12 &lt; 0.5); the aggregate score is 0.66.</p>
+        </div>
+        <button class="zoomable tool-img" data-full="assets/img/tool-template.jpg" data-caption="(c) Template Coherence: four-axis analysis (layout, palette, font, format), aggregation and JSON output." aria-label="Enlarge Template Coherence figure">
+          <img src="assets/img/tool-template.jpg" alt="Template Coherence diagram: four-axis analysis with layout 81%, palette 12%, font 79%, format 92%, aggregated to 0.66." loading="lazy" width="2000" height="1125">
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATASETS ================= -->
+<section id="datasets" class="section section-tint">
+  <div class="wrap">
+    <p class="eyebrow">Benchmarks</p>
+    <h2>Two regimes, one model</h2>
+    <div class="datasets">
+      <article class="dataset reveal">
+        <header><h3>Open-Set Text Forensics</h3><span class="tag">OSTF</span></header>
+        <div class="ds-nums">
+          <div><b>2,177</b><span>train</span></div>
+          <div><b>2,238</b><span>test</span></div>
+          <div><b>9</b><span>generators</span></div>
+        </div>
+        <ul>
+          <li>In-the-wild scene-text images</li>
+          <li>srnet, derend, udifftext, mostel, stefann, diffste, anytext, textdiff, textocr</li>
+          <li>Per-text-line boxes with tampered / real labels</li>
+          <li>Evaluated in an open-set setting</li>
+        </ul>
+      </article>
+      <article class="dataset reveal">
+        <header><h3>FantasyID</h3><span class="tag">FID</span></header>
+        <div class="ds-nums">
+          <div><b>1,899</b><span>train</span></div>
+          <div><b>1,385</b><span>test</span></div>
+          <div><b>13</b><span>templates</span></div>
+        </div>
+        <ul>
+          <li>Three capture devices: iPhone 15 Pro, Huawei Mate 30, Kyocera scanner</li>
+          <li>Face swaps (Inswapper, Facedancer) and text edits (DiffSTE, TextDiffuser2)</li>
+          <li>Per-field boxes with original / altered provenance</li>
+          <li>Challenging KYC-style data</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section id="results" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Quantitative results</p>
+    <h2>State of the art on both benchmarks</h2>
+    <p class="lede">TamperLens outperforms pixel-level forensic methods (TruFor, SIDA, DTD) and a general multimodal VLM on detection <em>and</em> localization.</p>
+
+    <div class="seg reveal" role="group" aria-label="Benchmark">
+      <button class="seg-btn" data-bench="ostf" aria-pressed="true">OSTF</button>
+      <button class="seg-btn" data-bench="fid" aria-pressed="false">FantasyID</button>
+    </div>
+
+    <div class="results-grid">
+      <div class="chart-card reveal">
+        <h3>Avg F1 <span class="muted">detection</span></h3>
+        <div class="bars" id="bars-f1"></div>
+      </div>
+      <div class="chart-card reveal">
+        <h3>mIoU <span class="muted">localization</span></h3>
+        <div class="bars" id="bars-miou"></div>
+      </div>
+    </div>
+
+    <div class="table-card reveal">
+      <div class="table-scroll">
+        <table class="rtable" id="main-table">
+          <caption>Table 1. Detection: F1 on pristine (P) and manipulated (M) classes and their average. Localization: per-region mIoU and F1 at IoU ≥ 0.5.</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">F1 (P) ↑</th><th scope="col">F1 (M) ↑</th><th scope="col">Avg F1 ↑</th><th scope="col">mIoU ↑</th><th scope="col">F1@0.5 ↑</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Per-generator -->
+    <div class="subsection">
+      <h2 class="h2-sm">Per-generator breakdown on OSTF</h2>
+      <p class="lede">Above 0.85 Avg F1 on eight of nine generators. The hardest case is TextDiffuser-2 (<code>textdiff</code>), the visually cleanest generator; the lowest localization is on <code>textocr</code>, with sparse text in cluttered scenes.</p>
+      <div class="legend"><span><i class="sw sw-a"></i>Avg F1</span><span><i class="sw sw-b"></i>mIoU</span></div>
+      <div class="gen-chart reveal" id="gen-chart" role="img" aria-label="Per-generator Avg F1 and mIoU on OSTF; values listed in the table below."></div>
+      <details class="details">
+        <summary>Show per-generator table</summary>
+        <div class="table-scroll">
+          <table class="rtable small" id="gen-table">
+            <thead><tr><th scope="col">Generator</th><th scope="col">n</th><th scope="col">Acc.</th><th scope="col">F1 (P)</th><th scope="col">F1 (M)</th><th scope="col">Avg F1</th><th scope="col">mIoU</th><th scope="col">F1@0.5</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <!-- Ablation -->
+    <div class="subsection">
+      <h2 class="h2-sm">Ablation study</h2>
+      <p class="lede">Each row removes one component. The evidence pack and the tool agent loop are the two load-bearing parts.</p>
+      <div class="abl-cards">
+        <div class="abl reveal"><span class="abl-k">− Region proposer</span><span class="abl-v">0.76 → 0.17</span><span class="abl-d">OSTF mIoU collapses</span></div>
+        <div class="abl reveal"><span class="abl-k">− Novel tools</span><span class="abl-v">0.91 → 0.86</span><span class="abl-d">OSTF Avg F1</span></div>
+        <div class="abl reveal"><span class="abl-k">− Tool agent loop</span><span class="abl-v">0.87 → 0.435</span><span class="abl-d">FantasyID Avg F1: the largest drop</span></div>
+      </div>
+      <div class="table-card reveal">
+        <div class="table-scroll">
+          <table class="rtable small" id="abl-table">
+            <caption>Table 2. Architecture ablations. <em>Proposer</em> removes the OCR + face region proposer; <em>Novel tools</em> disables the three new tools; <em>Cue bundle</em> strips per-region forensic features from the prompt; <em>Tool agent loop</em> forces single-turn, no-tool generation; <em>LoRA-only</em> uses a single-domain adapter.</caption>
+            <thead>
+              <tr><th scope="col" rowspan="2">Variant</th><th scope="colgroup" colspan="5" class="grp grp-a">OSTF</th><th scope="colgroup" colspan="5" class="grp grp-b">FantasyID</th></tr>
+              <tr><th scope="col">F1 (P)</th><th scope="col">F1 (M)</th><th scope="col">Avg F1</th><th scope="col">mIoU</th><th scope="col">F1@0.5</th><th scope="col">F1 (P)</th><th scope="col">F1 (M)</th><th scope="col">Avg F1</th><th scope="col">mIoU</th><th scope="col">F1@0.5</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUALITATIVE ================= -->
+<section id="qualitative" class="section section-dark">
+  <div class="wrap">
+    <p class="eyebrow eyebrow-light">Qualitative results</p>
+    <h2>Grounded, auditable verdicts</h2>
+    <p class="lede lede-light">Every prediction comes with a five-stage rationale that a forensic analyst can audit.</p>
+
+    <ol class="stages reveal">
+      <li><b>01</b>Survey</li>
+      <li><b>02</b>Evidence gathering</li>
+      <li><b>03</b>Tool cross-checking</li>
+      <li><b>04</b>Assessment</li>
+      <li class="stage-hl"><b>05</b>Verdict &amp; grounding</li>
+    </ol>
+
+    <div class="qual-grid">
+      <figure class="dark-figure reveal">
+        <button class="zoomable" data-full="assets/img/qualitative-hits.jpg" data-caption="OSTF (TextDiffuser-2): IoU 0.98 on the single edited region. FantasyID (TextDiffuser-ft-BFEI): 4 of 4 ground-truth regions hit, mIoU 0.62." aria-label="Enlarge grounding examples">
+          <img src="assets/img/qualitative-hits.jpg" alt="Two examples: an OSTF street sign where the edited word is boxed with IoU 0.98, and a FantasyID card with all four edited fields boxed." loading="lazy" width="1199" height="477">
+        </button>
+        <figcaption>Precise grounding: IoU 0.98 on an OSTF sign; 4 of 4 altered fields hit on a FantasyID card.</figcaption>
+      </figure>
+      <figure class="dark-figure reveal">
+        <button class="zoomable" data-full="assets/img/qualitative-gallery.jpg" data-caption="A pristine OSTF image correctly left without boxes (left), and a manipulated FantasyID card with the tampered text fields localized (right)." aria-label="Enlarge pristine versus manipulated examples">
+          <img src="assets/img/qualitative-gallery.jpg" alt="Left: an unedited storefront sign with no predicted boxes. Right: a FantasyID card with four edited fields boxed in yellow over dashed green ground truth." loading="lazy" width="1491" height="566">
+        </button>
+        <figcaption>No false alarms: a pristine image gets no boxes, while the manipulated card's fields are localized.</figcaption>
+      </figure>
+    </div>
+
+    <figure class="dark-figure rationale reveal">
+      <div class="rationale-text">
+        <h3>Reading the rationale</h3>
+        <p>For the pristine sign, every tool returns clean and the verdict is <code>pristine</code> with no boxes. For the ID card, three tools agree on anomalies in four text fields, while ArcFaceCompare confirms the portraits match (similarity 0.91). The agent concludes it is a localized text edit, not a face swap, and grounds regions R1–R4.</p>
+        <ul class="claims">
+          <li><b>Fine-grained grounding</b> on characters, portraits and stamps, without full-image degenerate boxes.</li>
+          <li><b>Robust to capture conditions:</b> mobile photos, perspective skew, low light, JPEG recompression, print-and-scan.</li>
+        </ul>
+      </div>
+      <button class="zoomable" data-full="assets/img/rationale.jpg" data-caption="Full forensic rationales for a pristine OSTF image (left) and a manipulated FantasyID card (right): Survey, Evidence, Tool Cross-Check, Assessment, Verdict, Grounding." aria-label="Enlarge full rationale figure">
+        <img src="assets/img/rationale.jpg" alt="Two full reasoning transcripts under a storefront image and an ID card, showing survey, evidence, tool cross-check, assessment, verdict and grounding." loading="lazy" width="1600" height="1688">
+      </button>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= CONCLUSION ================= -->
+<section id="conclusion" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Takeaways</p>
+    <h2>Conclusion</h2>
+    <div class="concl-grid">
+      <div class="concl reveal"><h3>Unified</h3><p>Detection, region-level localization and evidence-grounded reasoning in a single framework, across scene text and ID documents.</p></div>
+      <div class="concl reveal"><h3>Efficient</h3><p>An 8B backbone with LoRA adapters beats the strongest reported baseline on both benchmarks.</p></div>
+      <div class="concl reveal"><h3>Two-domain training</h3><p>Raises FantasyID Avg F1 from 0.584 (single-domain LoRA) to 0.8742, and OSTF from 0.819 to 0.9117.</p></div>
+      <div class="concl reveal"><h3>Auditable</h3><p>Structured rationales with localized boxes suit automated screening, human review and KYC workflows.</p></div>
+    </div>
+    <div class="limits reveal">
+      <h3>Limitations &amp; future work</h3>
+      <p>Evaluated on OSTF and FantasyID only, so transfer to other corpora such as DocTamper or real KYC streams is not yet established. TemplateCoherence relies on template priors and may need adapting to unseen formats. The multi-turn tool loop adds inference overhead; tool batching or a distilled single-turn agent could enable real-time use. Future work will explore more semantic verification tools, broader document domains and more efficient reasoning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CITATION ================= -->
+<section id="citation" class="section section-tint">
+  <div class="wrap narrow">
+    <p class="eyebrow">Citation</p>
+    <h2>BibTeX</h2>
+    <div class="bib reveal">
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex">@inproceedings{sharma2026tamperlens,
+  title     = {TamperLens: Tool-Augmented Vision-Language Agents for
+               Document Forgery Detection and Localization},
+  author    = {Sharma, Hardik and Negi, Aashish and Chaudhary, Sachin
+               and Hambarde, Praful and Shukla, Amit},
+  booktitle = {British Machine Vision Conference (BMVC)},
+  year      = {2026}
+}</pre>
+    </div>
+    <p class="ack">We thank the authors of FantasyID and OSTF for releasing their benchmarks.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div><span class="brand"><span class="brand-mark" aria-hidden="true"></span>TamperLens</span>
+      <p>IIT Mandi · UPES Dehradun · Reagvis Labs</p></div>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button class="lb-close" type="button" aria-label="Close">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <img id="lb-img" alt="">
+  <p id="lb-cap"></p>
+</dialog>
+
+<script src="assets/main.js"></script>
+</body>
+</html>
